@@ -62,6 +62,27 @@ Try it (needs `ANTHROPIC_API_KEY` in `.env`; each run is one paid API call):
 python -m src.summarize AAPL
 ```
 
+### Claude Code skill: `/analyze-filing`
+A [Claude Code skill](https://code.claude.com/docs/en/skills) for writing a brief by hand
+on any 10-Q, 10-K or 8-K, including companies that aren't on the watchlist. Open
+Claude Code in this folder and type:
+```
+/analyze-filing NVDA                 # latest 10-Q, 10-K or 8-K
+/analyze-filing MSFT 10-K            # latest filing of that form
+/analyze-filing https://www.sec.gov/Archives/edgar/data/...   # a specific filing
+```
+Claude fetches the filing through `src/edgar.py`, so the same EDGAR rules apply. It
+writes the brief, searches the filing for every number and quote in it before saving,
+and saves the brief to `briefs/`. Hand-written briefs don't touch `state/processed.json`.
+
+The skill lives in `.claude/skills/analyze-filing/`:
+- `SKILL.md`: the step-by-step instructions Claude follows
+- `brief-format.md`: the brief format and analysis rules. **The daily pipeline
+  (`src/summarize.py`) uses this same file as its prompt**, so the hand-run skill and
+  the automated briefs always follow the same rules. To change the format, edit this one file.
+- `scripts/get_filing.py`: fetches the filing and saves its useful sections as text in
+  `tmp/`, a gitignored folder inside the project
+
 ## Running tests
 ```
 python -m pytest

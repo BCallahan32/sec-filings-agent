@@ -74,3 +74,10 @@ def test_save_brief_names_file_by_ticker_form_date(tmp_path):
 
     assert path.name == "AAPL_10-Q_2026-11-01_0000320193-26-000001.md"
     assert path.read_text(encoding="utf-8") == "# brief\n"
+
+
+def test_rules_come_from_the_analyze_filing_skill():
+    # The pipeline and the hand-run skill share one copy of the brief format.
+    assert summarize.FORMAT_FILE.name == "brief-format.md"
+    assert "## New or bigger risks" in summarize.SYSTEM_PROMPT
+    assert "Never estimate" in summarize.SYSTEM_PROMPT

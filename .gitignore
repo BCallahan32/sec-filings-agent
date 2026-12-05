@@ -236,3 +236,6 @@ Thumbs.db
 
 # Throwaway state file from the src.state demo
 demo_state.json
+
+# Filings downloaded by the analyze-filing skill
+tmp/
