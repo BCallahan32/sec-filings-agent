@@ -24,3 +24,23 @@ briefs/                 # saved briefs as markdown, one per filing
 state/processed.json    # accession numbers already handled
 tests/                  # one small test per module
 ```
+
+## Features
+
+### Pull filings from EDGAR (`src/edgar.py`)
+Looks up a ticker's CIK, lists its 10-Q, 10-K and 8-K filings from the last 30 days,
+and downloads each filing's main document as clean text. Every request sends the
+`SEC_USER_AGENT` header and waits 0.2 seconds, so it stays under EDGAR's limit of
+10 requests per second.
+
+Try it:
+```
+python -m src.edgar AAPL        # last 30 days
+python -m src.edgar AAPL 90     # last 90 days
+```
+
+## Running tests
+```
+python -m pytest
+```
+The tests use fake data, so they don't need internet access or API keys.
