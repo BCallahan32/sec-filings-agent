@@ -108,9 +108,23 @@ def html_to_text(html):
     for tag in soup(["script", "style", "ix:header"]):
         tag.decompose()
 
-    text = soup.get_text(separator="\n")
-    text = text.replace("\xa0", " ")  # non-breaking spaces -> normal spaces
-    lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.splitlines()]
+    # Line breaks in the HTML source mean nothing on the page, so first turn
+    # every run of whitespace (including non-breaking spaces) into one space.
+    for piece in soup.find_all(string=True):
+        piece.replace_with(re.sub(r"\s+", " ", piece))
+
+    # Then start a new line after each block element (paragraph, table row...).
+    # We don't break after every tag: filings wrap parts of a word in <span>s
+    # for styling, and that would split words like "FINANCI / AL".
+    for tag in soup.find_all(["p", "div", "tr", "br", "li", "table",
+                              "h1", "h2", "h3", "h4", "h5", "h6"]):
+        inside_cell = tag.name != "tr" and tag.find_parent(["td", "th"])
+        tag.append(" " if inside_cell else "\n")  # keep a table row on one line
+    for cell in soup.find_all(["td", "th"]):
+        cell.append(" ")
+
+    text = soup.get_text()
+    lines = [re.sub(r" +", " ", line).strip() for line in text.splitlines()]
     return "\n".join(line for line in lines if line)
 
 

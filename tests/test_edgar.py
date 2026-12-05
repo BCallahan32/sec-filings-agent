@@ -65,3 +65,19 @@ def test_html_to_text_strips_tags_and_hidden_parts():
     assert "hidden xbrl" not in text
     assert "alert" not in text
     assert "color: red" not in text
+
+
+def test_html_to_text_keeps_words_and_table_rows_together():
+    html = """
+    <p><span>FINANCI</span><span>AL STATEMENTS</span></p>
+    <table>
+      <tr>
+        <td><p>Revenue</p></td>
+        <td><p>$</p></td>
+        <td><p>92,279</p></td>
+      </tr>
+    </table>
+    """
+    lines = edgar.html_to_text(html).splitlines()
+
+    assert lines == ["FINANCIAL STATEMENTS", "Revenue $ 92,279"]

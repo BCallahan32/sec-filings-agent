@@ -50,6 +50,18 @@ python -m src.state AAPL demo_state.json
 ```
 Passing a separate file keeps the real `state/processed.json` untouched.
 
+### Write the brief with Claude (`src/summarize.py`)
+Sends the filing to Claude (`claude-sonnet-5-5`) and saves a one-page brief to
+`briefs/` in a fixed format: bottom line, what changed, new risks, a numbers table,
+and a link to the source. For 10-Qs and 10-Ks it sends only the financial statements,
+MD&A and risk factors; 8-Ks are short, so they're sent whole. The prompt tells Claude
+to use only numbers that appear in the filing and never to estimate.
+
+Try it (needs `ANTHROPIC_API_KEY` in `.env`; each run is one paid API call):
+```
+python -m src.summarize AAPL
+```
+
 ## Running tests
 ```
 python -m pytest
