@@ -88,16 +88,18 @@ def build_user_message(filing, text):
     )
 
 
-def summarize_filing(filing, text, client=None):
-    """Send the filing to Claude and return the brief as markdown."""
+def ask_claude(system, user_message, client=None):
+    """Send one request to Claude and return its text reply.
+
+    Shared by summarize.py (writing briefs) and verify.py (checking them).
+    """
     client = client or anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
 
     response = client.beta.messages.create(
         model=MODEL,
         max_tokens=16000,
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user",
-                   "content": build_user_message(filing, prepare_text(text))}],
+        system=system,
+        messages=[{"role": "user", "content": user_message}],
         # If Claude's safety checks decline the request, the API retries it
         # on a fallback model inside the same call.
         betas=["server-side-fallback-2026-07-01"],
@@ -105,12 +107,18 @@ def summarize_filing(filing, text, client=None):
     )
 
     if response.stop_reason == "refusal":
-        raise RuntimeError(f"Claude declined to summarize {filing['accession']}")
+        raise RuntimeError("Claude declined the request")
     if response.stop_reason == "max_tokens":
-        raise RuntimeError(f"Brief for {filing['accession']} was cut off")
+        raise RuntimeError("Claude's reply was cut off")
 
-    # The response is a list of blocks; the brief is in the text block(s).
+    # The response is a list of blocks; the answer is in the text block(s).
     return "".join(b.text for b in response.content if b.type == "text").strip()
+
+
+def summarize_filing(filing, text, client=None):
+    """Send the filing to Claude and return the brief as markdown."""
+    message = build_user_message(filing, prepare_text(text))
+    return ask_claude(SYSTEM_PROMPT, message, client)
 
 
 def save_brief(filing, brief, folder=BRIEFS_DIR):

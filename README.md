@@ -83,6 +83,33 @@ The skill lives in `.claude/skills/analyze-filing/`:
 - `scripts/get_filing.py`: fetches the filing and saves its useful sections as text in
   `tmp/`, a gitignored folder inside the project
 
+### Verifier subagent: every number checked against the filing (`src/verify.py`)
+Language models can make up numbers, and in finance that's the worst possible mistake.
+So every brief is checked in two layers:
+1. **Code check (free, exact):** pull every number out of the brief and search the
+   filing text for it. If all are found, the brief passes with no extra API call.
+2. **Verifier subagent (only when something is missing):** a second Claude call fixes
+   each missing number to the filing's exact figure, or removes it if the filing doesn't
+   support it. The code check then runs again on its answer, and anything still missing
+   is flagged with a warning at the top of the brief.
+
+The verifier's instructions live in `.claude/agents/filing-verifier.md`, a
+[Claude Code subagent](https://code.claude.com/docs/en/sub-agents). `src/verify.py` uses
+the same file as its prompt, so the check is identical whether it runs in the pipeline
+or by hand.
+
+Try it:
+```
+python -m src.verify briefs/NVDA_10-Q_2026-08-26_0001045810-26-000075.md
+```
+Or, in Claude Code: *"Use the filing-verifier subagent to verify briefs/NVDA_10-Q_....md"*.
+
+**Demo:** I planted three fake numbers in the NVDA brief: a wrong revenue figure
+($98.7 billion), a wrong net income ($61,240 million), and a made-up guidance bullet
+($104.5 billion). The code check flagged all three. The verifier fixed the first two to
+the filing's figures ($96.2 billion and $59,688 million) and deleted the made-up bullet,
+and the result matched the original brief exactly.
+
 ## Running tests
 ```
 python -m pytest
