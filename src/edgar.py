@@ -14,7 +14,7 @@ import time
 from datetime import date, timedelta
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -110,8 +110,11 @@ def html_to_text(html):
 
     # Line breaks in the HTML source mean nothing on the page, so first turn
     # every run of whitespace (including non-breaking spaces) into one space.
+    # Only touch ordinary text: special pieces like the <?xml ...?> declaration
+    # or <!-- comments --> are left alone, so get_text() still skips them.
     for piece in soup.find_all(string=True):
-        piece.replace_with(re.sub(r"\s+", " ", piece))
+        if type(piece) is NavigableString:
+            piece.replace_with(re.sub(r"\s+", " ", piece))
 
     # Then start a new line after each block element (paragraph, table row...).
     # We don't break after every tag: filings wrap parts of a word in <span>s

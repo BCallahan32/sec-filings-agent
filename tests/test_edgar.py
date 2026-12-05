@@ -81,3 +81,11 @@ def test_html_to_text_keeps_words_and_table_rows_together():
     lines = edgar.html_to_text(html).splitlines()
 
     assert lines == ["FINANCIAL STATEMENTS", "Revenue $ 92,279"]
+
+
+def test_html_to_text_skips_xml_declaration_and_comments():
+    # Some filings start with an XML declaration; it must not end up as text.
+    html = """<?xml version='1.0' encoding='ASCII'?>
+    <html><body><!-- page 1 --><p>Item 5.02 Departure of Directors</p></body></html>"""
+
+    assert edgar.html_to_text(html) == "Item 5.02 Departure of Directors"
