@@ -233,3 +233,6 @@ __marimo__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Throwaway state file from the src.state demo
+demo_state.json

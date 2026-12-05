@@ -39,6 +39,17 @@ python -m src.edgar AAPL        # last 30 days
 python -m src.edgar AAPL 90     # last 90 days
 ```
 
+### Skip filings already processed (`src/state.py`)
+Every filing has a unique accession number. After a filing is briefed, its number
+goes into `state/processed.json`, and later runs skip it. The daily GitHub Actions
+run will commit this file, so the memory carries over from one day to the next.
+
+Try it (run it twice; the second run finds nothing new):
+```
+python -m src.state AAPL demo_state.json
+```
+Passing a separate file keeps the real `state/processed.json` untouched.
+
 ## Running tests
 ```
 python -m pytest
