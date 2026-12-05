@@ -110,6 +110,29 @@ Or, in Claude Code: *"Use the filing-verifier subagent to verify briefs/NVDA_10-
 the filing's figures ($96.2 billion and $59,688 million) and deleted the made-up bullet,
 and the result matched the original brief exactly.
 
+### Daily email and the full pipeline (`src/deliver.py`, `src/main.py`)
+`src/main.py` runs everything once. For each ticker in `watchlist.yaml` it lists recent
+filings, skips ones already processed, then downloads, summarizes, verifies and saves each
+new one. At the end it sends **one** email with all the new briefs, and no email if
+nothing is new. Emails go through Gmail SMTP as plain text plus HTML, so the numbers
+tables show as real tables.
+
+```
+python -m src.main --dry-run   # write briefs, but send no email and don't update state
+python -m src.main             # the real run
+```
+
+How it handles problems:
+- **One ticker or filing fails:** it's logged, and the run carries on with the others.
+  The run exits with code 1 so the failure shows up in GitHub Actions.
+- **A filing fails:** it isn't marked as processed, so the next run tries it again.
+- **The email fails to send:** state isn't updated, so tomorrow's run re-sends those
+  briefs. A brief is never marked as delivered when it wasn't.
+
+Email settings in `.env`: `SMTP_USER` (the Gmail address that sends), `SMTP_PASSWORD`
+(a [Gmail app password](https://myaccount.google.com/apppasswords), not your normal
+password), and `EMAIL_TO` (recipients, comma-separated).
+
 ## Running tests
 ```
 python -m pytest

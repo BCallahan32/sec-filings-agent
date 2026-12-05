@@ -11,5 +11,8 @@ python-dotenv>=1.0
 # Read watchlist.yaml
 pyyaml>=6.0
 
+# Turn the markdown briefs into HTML for the email
+markdown>=3.5
+
 # Tests
 pytest>=8.0
