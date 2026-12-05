@@ -1,0 +1,5 @@
+# Tickers to track. Add or remove one per line.
+tickers:
+  - AAPL
+  - MSFT
+  - NVDA

@@ -1,0 +1,15 @@
+# EDGAR requests and turning filing HTML into text
+requests>=2.31
+beautifulsoup4>=4.12
+
+# Claude API for writing the briefs
+anthropic>=0.40
+
+# Load secrets from .env when running locally
+python-dotenv>=1.0
+
+# Read watchlist.yaml
+pyyaml>=6.0
+
+# Tests
+pytest>=8.0
